@@ -1,0 +1,1246 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Trading Journal (Dark/Light Mode)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+    
+    <!-- Mobile Hamburger Menu -->
+    <div class="hamburger-menu" id="hamburgerMenu">
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <span class="close-mobile-menu" onclick="closeMobileMenu()">&times;</span>
+        
+        <div class="mobile-menu-item" onclick="openUserInfoModal(); closeMobileMenu();">
+            <i class="fas fa-user-circle"></i> User Info
+        </div>
+        <div class="mobile-menu-item" onclick="openWalletModal(); closeMobileMenu();">
+            <i class="fas fa-wallet"></i> Wallet
+        </div>
+        <div class="mobile-menu-item" onclick="openTimeAnalysisModal(); closeMobileMenu();">
+            <i class="fas fa-chart-bar"></i> Time Analysis
+        </div>
+        <div class="mobile-menu-item" onclick="openExportModal(); closeMobileMenu();">
+            <i class="fas fa-file-export"></i> Data
+        </div>
+        <div class="mobile-menu-item" onclick="openNotificationsModal(); closeMobileMenu();">
+            <i class="fas fa-bell"></i> Notifications
+            <span id="mobileNotificationBadge" class="notification-badge" style="display: none;">0</span>
+        </div>
+        <div class="mobile-menu-item" style="display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fas fa-paint-brush"></i> Theme</span>
+            <label class="switch">
+                <input type="checkbox" id="mobileThemeToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <div class="profile-section">
+            <div class="profile-pic-container">
+                <i id="defaultIcon" class="fas fa-user default-icon"></i>
+                <img id="profilePicture" src="" alt="User Profile">
+            </div>
+            <span id="userNameDisplay">User Name</span>
+        </div>
+
+        <div class="sidebar-menu">
+            <div onclick="openUserInfoModal()">
+                <i class="fas fa-user-circle"></i> User Info
+            </div>
+            <div onclick="openWalletModal()">
+                <i class="fas fa-wallet"></i> Wallet
+            </div>
+            <div onclick="openTimeAnalysisModal()">
+                <i class="fas fa-chart-bar"></i> Time Analysis
+            </div>
+            <div onclick="openExportModal()">
+                <i class="fas fa-file-export"></i> Data
+            </div>
+            <div onclick="openNotificationsModal()">
+                <i class="fas fa-bell"></i> Notifications
+                <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+            </div>
+            <div style="margin-top: 10px; border-top: 1px solid var(--border-cell);">
+                <i class="fas fa-paint-brush"></i> Theme
+                <div class="theme-switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="sidebarThemeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="container">
+            <h1>Professional Trading Journal</h1>
+            
+          <!-- في قسم calendar-header في ملف index.html -->
+<div class="calendar-header">
+    
+    <div class="month-nav-container">
+        <button onclick="changeMonth(-1)" class="calendar-nav-btn" title="Previous Month">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        <span class="month-display" id="currentMonthYear"></span>
+        
+        <button onclick="changeMonth(1)" class="calendar-nav-btn" title="Next Month">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <button id="goToTodayBtn" class="today-btn" onclick="goToCurrentMonth()" style="display: none;">Today</button>
+    </div>
+    
+    <div class="calendar-display-controls">
+        <span class="summary-display">
+            Monthly Total: <span id="monthlyPnlSummary" class="profit">$0.00</span>
+        </span>
+        
+        <!-- زر التبديل بين R و $ -->
+        <div class="risk-display-toggle-calendar">
+            <label class="switch">
+                <input type="checkbox" id="calendarRiskDisplayToggle" onchange="toggleCalendarRiskDisplay()">
+                <span class="slider"></span>
+            </label>
+            <span id="calendarRiskDisplayLabel" style="margin-left: 10px; font-weight: bold; font-size: 0.9em;">Display in $</span>
+        </div>
+    </div>
+</div>
+            
+            <!-- Desktop Calendar -->
+            <div class="calendar-grid">
+                <div class="day-label holiday">Sun</div>
+                <div class="day-label">Mon</div>
+                <div class="day-label">Tue</div>
+                <div class="day-label">Wed</div>
+                <div class="day-label">Thu</div>
+                <div class="day-label">Fri</div>
+                <div class="day-label holiday">Sat</div>
+                <div class="week-total-label">Total</div>
+            </div>
+
+            <!-- Mobile Calendar -->
+            <div class="mobile-calendar-grid" id="mobileCalendarGrid">
+            </div>
+
+            <div id="planSummary" class="plan-summary" style="display: none;">
+            </div>
+            
+            <!-- Analytics Section -->
+            <div id="analyticsSection" class="analytics-section">
+                <h2 style="text-align: center; color: var(--color-highlight); margin-bottom: 20px;">
+                    <i class="fas fa-chart-line"></i> Analytics Dashboard
+                </h2>
+                
+                <div class="analytics-controls">
+                    <div class="analytics-period-selector">
+                        <label for="analyticsPeriod">Select Period:</label>
+                        <select id="analyticsPeriod" onchange="updateAnalyticsChart()">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    
+                    <div class="analytics-metric-selector">
+                        <label for="analyticsMetric">View:</label>
+                        <select id="analyticsMetric" onchange="updateAnalyticsChart()">
+                            <option value="pnl">Profit & Loss</option>
+                            <option value="trades">Number of Trades</option>
+                            <option value="winRate">Win Rate</option>
+                            <option value="days">Trading Days Analysis</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+                
+                <div class="analytics-summary">
+                    <div class="summary-card">
+                        <h4>Total Profit</h4>
+                        <p id="totalProfit" class="profit">$0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Total Loss</h4>
+                        <p id="totalLoss" class="loss">$0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Net P&L</h4>
+                        <p id="netPnl">$0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Win Rate</h4>
+                        <p id="winRate">0%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Days Statistics Section -->
+            <div class="days-statistics-section">
+                <h3 style="text-align: center; color: var(--color-highlight); margin-bottom: 20px;">
+                    <i class="fas fa-calendar-alt"></i> Monthly Days Statistics
+                </h3>
+                <div class="days-statistics">
+                    <div class="day-stat-card">
+                        <h4>Trading Days</h4>
+                        <p id="tradingDays">0</p>
+                        <small>Days you actually traded</small>
+                    </div>
+                    <div class="day-stat-card">
+                        <h4>No Trading Days</h4>
+                        <p id="noTradingDays">0</p>
+                        <small>Days marked as no trading</small>
+                    </div>
+                    <div class="day-stat-card">
+                        <h4>Weekend Days</h4>
+                        <p id="holidayDays">0</p>
+                        <small>Saturday & Sunday</small>
+                    </div>
+                    <div class="day-stat-card">
+                        <h4>Remaining Days</h4>
+                        <p id="remainingDays">0</p>
+                        <small>Days left this month</small>
+                    </div>
+                    <div class="day-stat-card">
+                        <h4>Total Month Days</h4>
+                        <p id="totalMonthDays">0</p>
+                        <small>Total days in month</small>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- Time Analysis Modal -->
+    <div id="timeAnalysisModal" class="modal">
+        <div class="modal-content" style="max-width: 1100px;">
+            <span class="close-btn" onclick="closeModal('timeAnalysisModal')">&times;</span>
+            <h2 style="text-align: center; color: var(--color-highlight); margin-bottom: 20px;">
+                <i class="fas fa-clock"></i> Time Analysis
+            </h2>
+            
+            <div class="analysis-tabs">
+                <div class="analysis-tab active" onclick="switchAnalysisTab('winLossAnalysis')">
+                    Win/Loss Analysis
+                </div>
+                <div class="analysis-tab" onclick="switchAnalysisTab('sessionAnalysis')">
+                    Session Analysis
+                </div>
+                <div class="analysis-tab" onclick="switchAnalysisTab('timeAnalysis')">
+                    Time Analysis
+                </div>
+                <!-- إضافة تبويب جديد لتحليل الاستراتيجيات -->
+                <div class="analysis-tab" onclick="switchAnalysisTab('strategyAnalysis')">
+                    Strategy Analysis
+                </div>
+                <!-- إضافة تبويب جديد لتاريخ الصفقات -->
+                <div class="analysis-tab" onclick="switchAnalysisTab('tradesHistory')">
+                    Trades History
+                </div>
+            </div>
+            
+            <div id="winLossAnalysis" class="analysis-content active">
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h4>Winning Trades</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value profit" id="winningTradesCount">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value profit" id="winningTradesPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="avgWinPnl">$0.00</div>
+                                <div class="stat-label">Avg P&L per Trade</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="maxWinPnl">$0.00</div>
+                                <div class="stat-label">Max Win</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h4>Losing Trades</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value loss" id="losingTradesCount">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value loss" id="losingTradesPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="avgLossPnl">$0.00</div>
+                                <div class="stat-label">Avg P&L per Trade</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="maxLossPnl">$0.00</div>
+                                <div class="stat-label">Max Loss</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="sessionAnalysis" class="analysis-content">
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h4>PRE-MARKET</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="preMarketTrades">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="preMarketPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="preMarketWinRate">0%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="preMarketAvgTime">0m</div>
+                                <div class="stat-label">Avg Duration</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h4>INTRADAY</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="intradayTrades">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="intradayPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="intradayWinRate">0%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="intradayAvgTime">0m</div>
+                                <div class="stat-label">Avg Duration</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h4>AFTER-HOUR</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="afterHourTrades">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="afterHourPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="afterHourWinRate">0%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="afterHourAvgTime">0m</div>
+                                <div class="stat-label">Avg Duration</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="timeAnalysis" class="analysis-content">
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h4>Morning (6AM-12PM)</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="morningTrades">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="morningPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="morningWinRate">0%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h4>Afternoon (12PM-6PM)</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="afternoonTrades">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="afternoonPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="afternoonWinRate">0%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h4>Evening (6PM-12AM)</h4>
+                        <div class="analysis-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="eveningTrades">0</div>
+                                <div class="stat-label">Total Trades</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="eveningPnl">$0.00</div>
+                                <div class="stat-label">Total P&L</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="eveningWinRate">0%</div>
+                                <div class="stat-label">Win Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم تحليل الاستراتيجيات الجديد -->
+            <div id="strategyAnalysis" class="analysis-content">
+                <div class="strategy-analysis-controls" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center;">
+                    <div class="input-group" style="margin: 0;">
+                        <label for="strategyPeriodFilter">Filter by Period:</label>
+                        <select id="strategyPeriodFilter" onchange="updateStrategyAnalysis()">
+                            <option value="all">All Time</option>
+                            <option value="monthly">This Month</option>
+                            <option value="quarterly">This Quarter</option>
+                            <option value="yearly">This Year</option>
+                        </select>
+                    </div>
+                    <button onclick="exportStrategyAnalysis()" class="btn-primary" style="padding: 8px 15px;">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+                
+                <div class="strategy-stats-container">
+                    <div class="strategy-summary-cards" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;">
+                        <div class="summary-card">
+                            <h4>Total Strategies</h4>
+                            <p id="totalStrategiesCount">0</p>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Best Strategy</h4>
+                            <p id="bestStrategyName">-</p>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Worst Strategy</h4>
+                            <p id="worstStrategyName">-</p>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Most Used</h4>
+                            <p id="mostUsedStrategy">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy-performance-table" style="background-color: var(--bg-day-label); border-radius: 8px; padding: 15px;">
+                        <h4 style="color: var(--color-highlight); margin-bottom: 15px; text-align: center;">
+                            <i class="fas fa-chart-line"></i> Strategy Performance
+                        </h4>
+                        <div id="strategyPerformanceTable" style="max-height: 400px; overflow-y: auto;">
+                            <!-- سيتم ملء جدول أداء الاستراتيجيات هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم تاريخ الصفقات الجديد -->
+            <div id="tradesHistory" class="analysis-content">
+                <div class="trades-history-controls" style="margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 15px; align-items: end;">
+                    <div class="input-group">
+                        <label for="tradesSearch">Search Symbol:</label>
+                        <input type="text" id="tradesSearch" placeholder="Enter stock symbol..." onkeyup="filterTradesHistory()">
+                    </div>
+                    <div class="input-group">
+                        <label for="tradesDateFrom">From Date:</label>
+                        <input type="date" id="tradesDateFrom" onchange="filterTradesHistory()">
+                    </div>
+                    <div class="input-group">
+                        <label for="tradesDateTo">To Date:</label>
+                        <input type="date" id="tradesDateTo" onchange="filterTradesHistory()">
+                    </div>
+                    <button onclick="clearTradesHistoryFilters()" class="btn-secondary" style="padding: 8px 15px; height: fit-content;">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+                
+                <div class="trades-history-stats" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;">
+                    <div class="summary-card">
+                        <h4>Total Trades</h4>
+                        <p id="totalTradesCount">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Filtered Trades</h4>
+                        <p id="filteredTradesCount">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Total P&L</h4>
+                        <p id="totalTradesPnl">$0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Win Rate</h4>
+                        <p id="tradesHistoryWinRate">0%</p>
+                    </div>
+                </div>
+                
+                <div class="trades-history-table" style="background-color: var(--bg-day-label); border-radius: 8px; padding: 15px;">
+                    <h4 style="color: var(--color-highlight); margin-bottom: 15px; text-align: center;">
+                        <i class="fas fa-list"></i> Trades History
+                    </h4>
+                    <div id="tradesHistoryTable" style="max-height: 500px; overflow-y: auto;">
+                        <!-- سيتم ملء جدول تاريخ الصفقات هنا -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Trade Modal -->
+    <div id="tradeModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <span class="close-btn" onclick="closeModal('tradeModal')">&times;</span>
+            <h2>Manage Trades for Date: <span id="selectedDateDisplay" style="color: var(--color-highlight);"></span></h2>
+            
+            <input type="hidden" id="modalDate" name="modalDate"> 
+            <input type="hidden" id="modalTradeId" name="modalTradeId"> 
+
+            <!-- Trade Mode Toggle -->
+            <div class="trade-mode-toggle-container">
+                <span class="trade-mode-label active" id="detailedLabel" onclick="setTradeMode(false)">
+                    <i class="fas fa-list-alt"></i> Detailed Trade
+                </span>
+                <label class="switch">
+                    <input type="checkbox" id="tradeModeToggle" onchange="toggleTradeMode()">
+                    <span class="slider"></span>
+                </label>
+                <span class="trade-mode-label inactive" id="simpleLabel" onclick="setTradeMode(true)">
+                    <i class="fas fa-bolt"></i> Direct PnL
+                </span>
+            </div>
+
+            <h3>Logged Trades</h3>
+            <div id="dailyTradesList">
+                <div class="trade-header">
+                    <span>Symbol</span>
+                    <span>Entry</span>
+                    <span>Exit</span>
+                    <span>Shares</span>
+                    <span>Commission</span>
+                    <span>PnL</span>
+                    <span>Actions</span>
+                </div>
+            </div>
+
+            <!-- No Trading Day Section -->
+            <div style="text-align: center; margin: 20px 0; padding: 15px; background-color: var(--bg-day-label); border-radius: 8px;">
+                <h4 style="margin: 0 0 10px 0; color: var(--text-secondary);">
+                    <i class="fas fa-calendar-times"></i> Day Management
+                </h4>
+                <button type="button" id="markNoTradingDay" class="btn-secondary" style="background-color: var(--bg-inactive); color: var(--text-primary); border: 1px solid var(--border-cell); padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: all 0.3s;">
+                    <i class="fas fa-ban"></i> Mark as No Trading Day
+                </button>
+                <button type="button" id="unmarkNoTradingDay" class="btn-secondary" style="background-color: var(--color-highlight); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-left: 10px; transition: all 0.3s; display: none;">
+                    <i class="fas fa-check"></i> Remove No Trading Mark
+                </button>
+                <p style="font-size: 0.8em; color: var(--text-secondary); margin: 10px 0 0 0;">
+                    * Mark days when you didn't trade to track your trading frequency
+                </p>
+            </div>
+
+            <h3 id="formTitle">Add New Trade</h3>
+            
+            <div id="detailedFormWrapper">
+                <form id="tradeForm">
+                    <div class="input-group">
+                        <label for="symbol">Stock Symbol:</label>
+                        <input type="text" id="symbol" placeholder="Ex: XYZ" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="entryPrice">Entry Price:</label>
+                        <input type="number" id="entryPrice" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="exitPrice">Exit Price:</label>
+                        <input type="number" id="exitPrice" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="shares">Number of Shares:</label>
+                        <input type="number" id="shares" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="commission">Commission ($):</label>
+                        <input type="number" id="commission" step="0.01" value="0.00">
+                    </div>
+                    
+                    <!-- الحقول الجديدة المطلوبة -->
+                    <div class="input-group">
+                        <label for="strategy">Strategy:</label>
+                        <input type="text" id="strategy" placeholder="Ex: Momentum, Breakout" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="float">Float:</label>
+                        <input type="text" id="float" placeholder="Ex: 50M" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="marketCap">Market Cap:</label>
+                        <input type="text" id="marketCap" placeholder="Ex: 500M" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="broker">Broker:</label>
+                        <input type="text" id="broker" placeholder="Ex: IBKR, TDA" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="accountType">Account Type:</label>
+                        <select id="accountType" required>
+                            <option value="Demo">Demo</option>
+                            <option value="Live">Live</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Enhanced Time Fields -->
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label style="margin-bottom: 10px; color: var(--color-highlight); font-weight: bold;">
+                            <i class="fas fa-clock"></i> Trade Timing
+                        </label>
+                        <div class="time-input-group">
+                            <div class="time-input-row">
+                                <label for="entryTime">Entry Time:</label>
+                                <input type="datetime-local" id="entryTime" required>
+                            </div>
+                            <div class="time-input-row">
+                                <label for="exitTime">Exit Time:</label>
+                                <input type="datetime-local" id="exitTime" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="notes">Notes:</label>
+                        <textarea id="notes" placeholder="Add trade notes..." rows="3" style="padding: 10px; border: 1px solid var(--border-cell); background-color: var(--bg-inactive); color: var(--text-primary); border-radius: 4px; font-size: 1em; resize: vertical; min-height: 60px;"></textarea>
+                    </div>
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="tradeImage">Trade Image:</label>
+                        <input type="file" id="tradeImage" accept="image/*">
+                        <small style="color: var(--text-secondary); margin-top: 5px;">*Upload screenshot of the trade</small>
+                        <div id="tradeImagePreview" style="margin-top: 10px; display: none;">
+                            <img id="previewImage" src="" alt="Trade Image Preview" style="max-width: 200px; max-height: 150px; border-radius: 4px; border: 1px solid var(--border-cell);">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="submitButton">Log Trade</button>
+                </form>
+            </div>
+
+            <div id="simpleFormWrapper" style="display: none;">
+                <form id="simplePnLForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="directPnLAmount">P&L Amount ($):</label>
+                        <input type="number" id="directPnLAmount" step="0.01" required>
+                    </div>
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="simpleNotes">Notes:</label>
+                        <textarea id="simpleNotes" placeholder="Add notes..." rows="2" style="padding: 10px; border: 1px solid var(--border-cell); background-color: var(--bg-inactive); color: var(--text-primary); border-radius: 4px; font-size: 1em; resize: vertical;"></textarea>
+                    </div>
+                    <button type="submit" id="submitSimplePnLButton">Log PnL</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Info Modal -->
+    <div id="userInfoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('userInfoModal')">&times;</span>
+            <h2><i class="fas fa-user-cog"></i> User Settings</h2>
+            
+            <form id="userInfoForm">
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label for="newUserName">Update User Name:</label>
+                    <input type="text" id="newUserName" placeholder="Your Name" required>
+                </div>
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label for="profileImageUpload">Upload Profile Image (Local):</label>
+                    <input type="file" id="profileImageUpload" accept="image/*">
+                    <small style="color: var(--text-secondary); margin-top: 5px;">*Image is stored locally in your browser.</small>
+                </div>
+                <button type="submit" id="saveUserInfoBtn">Save User Info</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Wallet Modal -->
+    <div id="walletModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <span class="close-btn" onclick="closeModal('walletModal')">&times;</span>
+            <h2 style="text-align: center; color: var(--color-highlight); margin-bottom: 20px;">
+                <i class="fas fa-wallet"></i> Wallet Management
+            </h2>
+            
+            <div class="wallet-tabs">
+                <div class="wallet-tab active" onclick="switchWalletTab('capitalPlan')">
+                    <i class="fas fa-chart-line"></i> Capital & Plan
+                </div>
+                <div class="wallet-tab" onclick="switchWalletTab('riskManagement')">
+                    <i class="fas fa-shield-alt"></i> Risk Management
+                </div>
+                <div class="wallet-tab" onclick="switchWalletTab('expenseManagement')">
+                    <i class="fas fa-money-bill-wave"></i> Expense Management
+                </div>
+                <div class="wallet-tab" onclick="switchWalletTab('expenseReports')">
+                    <i class="fas fa-chart-pie"></i> Expense Reports
+                </div>
+                <div class="wallet-tab" onclick="switchWalletTab('alertSettings')">
+                    <i class="fas fa-bell"></i> Alert Settings
+                </div>
+            </div>
+            
+            <!-- Capital & Plan Tab -->
+            <div id="capitalPlan" class="wallet-content active">
+                <form id="planForm">
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="startingCapital">Starting Capital ($):</label>
+                        <input type="number" id="startingCapital" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="weeklyTargetGoal">Weekly Target (%):</label>
+                        <input type="number" id="weeklyTargetGoal" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label for="monthlyTargetGoal">Monthly Target (%):</label>
+                        <input type="number" id="monthlyTargetGoal" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label for="yearlyTargetGoal">Yearly Target (%):</label>
+                        <input type="number" id="yearlyTargetGoal" step="0.01" min="0" max="1000">
+                    </div>
+                    <button type="submit" id="savePlanBtn">Save Plan</button>
+                </form>
+                
+                <!-- Plan Summary Section -->
+                <div style="margin-top: 30px; border-top: 2px solid var(--border-cell); padding-top: 20px;">
+                    <h3 style="color: var(--color-highlight); text-align: center; margin-bottom: 20px;">
+                        <i class="fas fa-chart-line"></i> Goals Progress
+                    </h3>
+                    <div id="walletPlanSummary" class="plan-summary">
+                        <!-- سيتم عرض تقرير الأهداف هنا تلقائياً -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Risk Management Tab -->
+            <div id="riskManagement" class="wallet-content">
+                <h3 style="color: var(--color-highlight); margin-bottom: 20px;">
+                    <i class="fas fa-shield-alt"></i> Risk Management Settings
+                </h3>
+                
+                <div class="risk-display-toggle" style="margin-bottom: 20px; text-align: center;">
+                    <label class="switch">
+                        <input type="checkbox" id="riskDisplayToggle" onchange="toggleRiskDisplay()">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="riskDisplayLabel" style="margin-left: 10px; font-weight: bold;">Display in R (Risk Units)</span>
+                </div>
+                
+                <form id="riskManagementForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <!-- Per Trade Risk -->
+                    <div class="input-group">
+                        <label for="riskPerTradeAmount">Risk Per Trade ($):</label>
+                        <input type="number" id="riskPerTradeAmount" step="0.01" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="riskPerTradePercent">Risk Per Trade (%):</label>
+                        <input type="number" id="riskPerTradePercent" step="0.01" min="0" max="100">
+                    </div>
+                    
+                    <!-- Daily Risk -->
+                    <div class="input-group">
+                        <label for="riskPerDayAmount">Risk Per Day ($):</label>
+                        <input type="number" id="riskPerDayAmount" step="0.01" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="riskPerDayPercent">Risk Per Day (%):</label>
+                        <input type="number" id="riskPerDayPercent" step="0.01" min="0" max="100">
+                    </div>
+                    
+                    <!-- Weekly Risk -->
+                    <div class="input-group">
+                        <label for="riskPerWeekAmount">Risk Per Week ($):</label>
+                        <input type="number" id="riskPerWeekAmount" step="0.01" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="riskPerWeekPercent">Risk Per Week (%):</label>
+                        <input type="number" id="riskPerWeekPercent" step="0.01" min="0" max="100">
+                    </div>
+                    
+                    <!-- Monthly Risk -->
+                    <div class="input-group">
+                        <label for="riskPerMonthAmount">Risk Per Month ($):</label>
+                        <input type="number" id="riskPerMonthAmount" step="0.01" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="riskPerMonthPercent">Risk Per Month (%):</label>
+                        <input type="number" id="riskPerMonthPercent" step="0.01" min="0" max="100">
+                    </div>
+                    
+                    <button type="submit" id="saveRiskSettingsBtn" style="grid-column: 1 / -1;">Save Risk Settings</button>
+                </form>
+                
+                <!-- Risk Summary Section -->
+                <div style="margin-top: 30px; border-top: 2px solid var(--border-cell); padding-top: 20px;">
+                    <h3 style="color: var(--color-highlight); text-align: center; margin-bottom: 20px;">
+                        <i class="fas fa-chart-bar"></i> Risk Summary
+                    </h3>
+                    <div class="risk-summary">
+                        <div class="risk-summary-item">
+                            <h4>Per Trade Risk</h4>
+                            <p id="riskPerTradeDisplay">$0.00 (0.00%)</p>
+                        </div>
+                        <div class="risk-summary-item">
+                            <h4>Daily Risk</h4>
+                            <p id="riskPerDayDisplay">$0.00 (0.00%)</p>
+                        </div>
+                        <div class="risk-summary-item">
+                            <h4>Weekly Risk</h4>
+                            <p id="riskPerWeekDisplay">$0.00 (0.00%)</p>
+                        </div>
+                        <div class="risk-summary-item">
+                            <h4>Monthly Risk</h4>
+                            <p id="riskPerMonthDisplay">$0.00 (0.00%)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expense Management Tab -->
+            <div id="expenseManagement" class="wallet-content">
+                <h3 style="color: var(--color-highlight); margin-bottom: 15px;">
+                    <i class="fas fa-plus-circle"></i> Add New Expense
+                </h3>
+                
+                <form id="expenseForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label for="expenseAmount">Amount ($):</label>
+                        <input type="number" id="expenseAmount" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="expenseCategory">Category:</label>
+                        <select id="expenseCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="subscriptions">Subscriptions</option>
+                            <option value="education">Education</option>
+                            <option value="equipment">Equipment</option>
+                            <option value="software">Software</option>
+                            <option value="operational">Operational</option>
+                            <option value="long_term">Long-term Investments</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="expenseDescription">Description:</label>
+                        <input type="text" id="expenseDescription" placeholder="What was this expense for?" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="expenseDate">Date (Optional):</label>
+                        <input type="date" id="expenseDate">
+                    </div>
+                    <div class="input-group">
+                        <label for="expenseRecurring">Recurring Expense:</label>
+                        <select id="expenseRecurring">
+                            <option value="no">No</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="addExpenseBtn" style="grid-column: 1 / -1;">Add Expense</button>
+                </form>
+                
+                <h3 style="color: var(--color-highlight); margin-top: 30px; margin-bottom: 15px;">
+                    <i class="fas fa-list"></i> Expense History
+                </h3>
+                
+                <div class="expense-list">
+                    <div class="expense-header">
+                        <span>Date</span>
+                        <span>Category</span>
+                        <span>Description</span>
+                        <span>Amount</span>
+                        <span>Actions</span>
+                    </div>
+                    <div id="expensesListContent">
+                        <!-- Expenses will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expense Reports Tab -->
+            <div id="expenseReports" class="wallet-content">
+                <h3 style="color: var(--color-highlight); margin-bottom: 20px;">
+                    <i class="fas fa-chart-bar"></i> Expense Statistics
+                </h3>
+                
+                <div class="expense-stats">
+                    <div class="expense-stat-card">
+                        <h4>Total Expenses</h4>
+                        <p id="totalExpenses">$0.00</p>
+                    </div>
+                    <div class="expense-stat-card">
+                        <h4>This Month</h4>
+                        <p id="monthlyExpenses">$0.00</p>
+                    </div>
+                    <div class="expense-stat-card">
+                        <h4>Avg Monthly</h4>
+                        <p id="avgMonthlyExpenses">$0.00</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4 style="color: var(--text-secondary); margin-bottom: 10px;">Expenses by Category</h4>
+                    <div id="expensesByCategory">
+                        <!-- Category breakdown will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alert Settings Tab -->
+            <div id="alertSettings" class="wallet-content">
+                <h3 style="color: var(--color-highlight); margin-bottom: 20px;">
+                    <i class="fas fa-bell"></i> Alert Settings
+                </h3>
+                
+                <div class="alert-settings">
+                    <div class="alert-setting-item">
+                        <div>
+                            <strong>Expense to Profit Ratio Alert</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 0.9em; color: var(--text-secondary);">
+                                Alert when expenses reach certain percentage of profits
+                            </p>
+                        </div>
+                        <div class="alert-setting-controls">
+                            <input type="number" id="expenseRatioAlert" value="20" min="1" max="100">
+                            <span>%</span>
+                            <label class="switch">
+                                <input type="checkbox" id="expenseRatioToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-setting-item">
+                        <div>
+                            <strong>Monthly Expense Limit</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 0.9em; color: var(--text-secondary);">
+                                Alert when monthly expenses exceed limit
+                            </p>
+                        </div>
+                        <div class="alert-setting-controls">
+                            <input type="number" id="monthlyExpenseLimit" value="500" min="1" step="50">
+                            <span>$</span>
+                            <label class="switch">
+                                <input type="checkbox" id="monthlyLimitToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-setting-item">
+                        <div>
+                            <strong>Subscription Reminders</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 0.9em; color: var(--text-secondary);">
+                                Remind before recurring expenses renew
+                            </p>
+                        </div>
+                        <div class="alert-setting-controls">
+                            <input type="number" id="subscriptionReminderDays" value="3" min="1" max="30">
+                            <span>days before</span>
+                            <label class="switch">
+                                <input type="checkbox" id="subscriptionReminderToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-setting-item">
+                        <div>
+                            <strong>Capital Health Alert</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 0.9em; color: var(--text-secondary);">
+                                Alert when capital falls below minimum
+                            </p>
+                        </div>
+                        <div class="alert-setting-controls">
+                            <input type="number" id="capitalMinAlert" value="1000" min="100" step="100">
+                            <span>$</span>
+                            <label class="switch">
+                                <input type="checkbox" id="capitalAlertToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="saveAlertSettings()" style="width: 100%; margin-top: 20px; padding: 12px; background-color: var(--color-highlight); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    <i class="fas fa-save"></i> Save Alert Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notificationsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-btn" onclick="closeModal('notificationsModal')">&times;</span>
+            <h2 style="text-align: center; color: var(--color-highlight); margin-bottom: 20px;">
+                <i class="fas fa-bell"></i> Notifications
+            </h2>
+            
+            <div class="notifications-list" id="notificationsList" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--border-cell); border-radius: 8px; padding: 10px; background-color: var(--bg-day-label);">
+                <!-- Notifications will be loaded here -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="markAllNotificationsAsRead()" style="padding: 8px 15px; background-color: var(--color-highlight); color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
+                    Mark All as Read
+                </button>
+                <button onclick="clearAllNotifications()" style="padding: 8px 15px; background-color: var(--color-loss); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Data Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('exportModal')">&times;</span>
+            <h2><i class="fas fa-file-export"></i> Export Data</h2>
+            
+            <div class="export-controls">
+                <div class="export-period-selector">
+                    <label for="exportPeriod">Select Period:</label>
+                    <select id="exportPeriod" onchange="toggleDateRange()">
+                        <option value="all">All Data</option>
+                        <option value="custom">Custom Date Range</option>
+                        <option value="monthly">Current Month</option>
+                        <option value="yearly">Current Year</option>
+                    </select>
+                </div>
+                
+                <div id="dateRangeSection" class="export-date-range" style="display: none;">
+                    <div class="input-group">
+                        <label for="startDate">Start Date:</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="input-group">
+                        <label for="endDate">End Date:</label>
+                        <input type="date" id="endDate">
+                    </div>
+                </div>
+                
+                <!-- التحديث: إضافة جميع خيارات التصدير -->
+                <div class="export-options">
+                    <label>Include:</label>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includeTrades" checked>
+                        <label for="includeTrades">Trades Data (All trades with complete details)</label>
+                    </div>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includeExpenses" checked>
+                        <label for="includeExpenses">Expenses Data</label>
+                    </div>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includePlan" checked>
+                        <label for="includePlan">Trading Plan</label>
+                    </div>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includeUserInfo" checked>
+                        <label for="includeUserInfo">User Information</label>
+                    </div>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includeAlerts" checked>
+                        <label for="includeAlerts">Alert Settings</label>
+                    </div>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includeRiskSettings" checked>
+                        <label for="includeRiskSettings">Risk Management Settings</label>
+                    </div>
+                    <div class="export-checkbox">
+                        <input type="checkbox" id="includeNotifications" checked>
+                        <label for="includeNotifications">Notifications</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="button" id="exportButton" class="btn-primary" onclick="exportToExcel()" style="flex: 1;">
+                    <i class="fas fa-download"></i> Export to Excel
+                </button>
+                <button type="button" id="importButton" class="btn-secondary" onclick="openImportModal()" style="flex: 1; background-color: var(--color-profit); color: white; border: none;">
+                    <i class="fas fa-upload"></i> Import Data
+                </button>
+            </div>
+
+  <!-- إضافة قسم JSON Options -->
+<div id="jsonImportSection" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-cell);">
+    <h4 style="color: var(--color-highlight); margin-bottom: 15px;">
+        <i class="fas fa-mobile-alt"></i> Complete Backup Options
+    </h4>
+    <div style="display: flex; gap: 10px; flex-direction: column;">
+        <button type="button" onclick="openJSONImport()" style="padding: 12px; background-color: var(--color-highlight); color: white; border: none; border-radius: 4px; cursor: pointer;">
+            <i class="fas fa-upload"></i> Import from JSON (Complete Restore)
+        </button>
+        <button type="button" onclick="exportToJSON()" style="padding: 12px; background-color: var(--color-profit); color: white; border: none; border-radius: 4px; cursor: pointer;">
+            <i class="fas fa-download"></i> Export to JSON (Complete Backup)
+        </button>
+    </div>
+    <p style="font-size: 0.8em; color: var(--text-secondary); margin-top: 10px;">
+        * JSON format includes ALL data - perfect for complete backup and restore
+    </p>
+</div>
+
+        </div>
+    </div>
+
+    <!-- Import Data Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('importModal')">&times;</span>
+            <h2><i class="fas fa-file-import"></i> Import Data</h2>
+            
+            <div class="import-controls">
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label for="importFile">Select Excel File:</label>
+                    <input type="file" id="importFile" accept=".xlsx, .xls" required>
+                    <small style="color: var(--text-secondary); margin-top: 5px;">
+                        * Supported formats: Excel (.xlsx, .xls)
+                    </small>
+                </div>
+                
+                <!-- التحديث: إضافة جميع خيارات الاستيراد -->
+                <div class="import-options">
+                    <label>Import Options:</label>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importTrades" checked>
+                        <label for="importTrades">Trades Data</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importExpenses" checked>
+                        <label for="importExpenses">Expenses Data</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importPlan" checked>
+                        <label for="importPlan">Trading Plan</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importNoTradingDays" checked>
+                        <label for="importNoTradingDays">No Trading Days</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importUserInfo" checked>
+                        <label for="importUserInfo">User Information</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importAlerts" checked>
+                        <label for="importAlerts">Alert Settings</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importRiskSettings" checked>
+                        <label for="importRiskSettings">Risk Management Settings</label>
+                    </div>
+                    <div class="import-checkbox">
+                        <input type="checkbox" id="importNotifications" checked>
+                        <label for="importNotifications">Notifications</label>
+                    </div>
+                    
+                    <div class="import-strategy" style="margin-top: 15px;">
+                        <label for="importStrategy">Import Strategy:</label>
+                        <select id="importStrategy">
+                            <option value="merge">Merge with existing data</option>
+                            <option value="replace">Replace all data</option>
+                            <option value="append">Append to existing data</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="importPreview" style="display: none; margin-top: 15px;">
+                    <h4>Preview:</h4>
+                    <div id="previewContent" style="max-height: 200px; overflow-y: auto; background-color: var(--bg-day-label); padding: 10px; border-radius: 4px;"></div>
+                </div>
+            </div>
+            
+            <button type="button" id="confirmImportButton" class="btn-primary" onclick="importFromExcel()" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-upload"></i> Import Data
+            </button>
+
+            <!-- إضافة قسم JSON Options -->
+            <div id="jsonImportSection" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-cell);">
+                <h4 style="color: var(--color-highlight); margin-bottom: 15px;">
+                    <i class="fas fa-mobile-alt"></i> Mobile-Friendly Options
+                </h4>
+                <div style="display: flex; gap: 10px; flex-direction: column;">
+                    <button type="button" onclick="openJSONImport()" style="padding: 12px; background-color: var(--color-highlight); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        <i class="fas fa-upload"></i> Import from JSON (Complete Restore)
+                    </button>
+                </div>
+                <p style="font-size: 0.8em; color: var(--text-secondary); margin-top: 10px;">
+                    * JSON format restores ALL data including settings and preferences
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/storage.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/modals.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/trades.js"></script>
+    <script src="js/wallet.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/export-import.js"></script>
+    <script src="js/app.js"></script>
+    <!-- إضافة الملفات الجديدة -->
+    <script src="js/strategy-analysis.js"></script>
+    <script src="js/trades-history.js"></script>
+</body>
+</html>
